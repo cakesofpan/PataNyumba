@@ -70,6 +70,50 @@ PataNyumba2/
 - Supabase account (free at https://supabase.com)
 - npm or yarn package manager
 
+## Database Schema
+
+CREATE TABLE users (
+  id UUID PRIMARY KEY REFERENCES auth.users(id),
+  email VARCHAR(255) UNIQUE,
+  full_name VARCHAR(255),
+  phone VARCHAR(20),
+  user_type VARCHAR(20), -- 'buyer' or 'landlord'
+  id_number VARCHAR(50), -- For landlords
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE properties (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  landlord_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(255),
+  description TEXT,
+  price NUMERIC,
+  location VARCHAR(255),
+  bedrooms INTEGER,
+  bathrooms INTEGER,
+  status VARCHAR(50) DEFAULT 'available', -- 'available' or 'sold'
+  viewing_fee NUMERIC,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  property_id UUID REFERENCES properties(id) ON DELETE CASCADE,
+  sender_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  receiver_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  message TEXT,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+'indexes for performance'
+CREATE INDEX properties_landlord_idx ON properties(landlord_id);
+CREATE INDEX properties_location_idx ON properties(location);
+CREATE INDEX messages_property_idx ON messages(property_id);
+CREATE INDEX messages_receiver_idx ON messages(receiver_id);
+
 ### Run the Development Server
 
 ```bash
