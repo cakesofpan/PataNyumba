@@ -63,8 +63,6 @@ export const authService = {
               phone: data.phone,
               id_number: data.idNumber,
               created_at: new Date(),
-              // TESTING: This helps bypass email verification requirement
-              email_confirmed_at: SKIP_EMAIL_VERIFICATION ? new Date() : null,
             },
           ]);
 
