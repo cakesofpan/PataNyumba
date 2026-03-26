@@ -1,6 +1,6 @@
 # PataNyumba - House Hunting Platform
 
-A modern house hunting web application that connects landlords and buyers with real-time chat and secure verification.
+A modern house hunting web application that connects buyers with properties for sale, posted by landlords with real-time chat between buyers and sellers and secure verification.
 
 ## Tech Stack
 
@@ -70,88 +70,7 @@ PataNyumba2/
 - Supabase account (free at https://supabase.com)
 - npm or yarn package manager
 
-### 1. Install Dependencies
-```bash
-npm install
-# or
-yarn install
-```
-
-### 2. Set Up Supabase
-
-#### Create Supabase Project
-1. Go to https://supabase.com and sign up
-2. Create a new project and note the URL and keys
-
-#### Create Database Tables
-
-In your Supabase dashboard, run these SQL queries:
-
-**Users Table**
-```sql
-CREATE TABLE users (
-  id UUID PRIMARY KEY REFERENCES auth.users(id),
-  email VARCHAR(255) UNIQUE,
-  full_name VARCHAR(255),
-  phone VARCHAR(20),
-  user_type VARCHAR(20), -- 'buyer' or 'landlord'
-  id_number VARCHAR(50), -- For landlords
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-**Properties Table**
-```sql
-CREATE TABLE properties (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  landlord_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  title VARCHAR(255),
-  description TEXT,
-  price NUMERIC,
-  location VARCHAR(255),
-  bedrooms INTEGER,
-  bathrooms INTEGER,
-  status VARCHAR(50) DEFAULT 'available', -- 'available' or 'sold'
-  viewing_fee NUMERIC,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-**Messages Table**
-```sql
-CREATE TABLE messages (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  property_id UUID REFERENCES properties(id) ON DELETE CASCADE,
-  sender_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  receiver_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  message TEXT,
-  is_read BOOLEAN DEFAULT FALSE,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-#### Create Indexes (for performance)
-```sql
-CREATE INDEX properties_landlord_idx ON properties(landlord_id);
-CREATE INDEX properties_location_idx ON properties(location);
-CREATE INDEX messages_property_idx ON messages(property_id);
-CREATE INDEX messages_receiver_idx ON messages(receiver_id);
-```
-
-### 3. Configure Environment Variables
-
-Copy the `.env2.local` file and add your Supabase credentials:
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### 4. Run the Development Server
+### Run the Development Server
 
 ```bash
 npm run dev
@@ -188,8 +107,7 @@ The app uses Supabase Real-time to provide:
 
 ## Security Features
 
-✅ User authentication via Supabase Auth  
-✅ ID verification for landlords  
+✅ User authentication via Supabase Auth   
 ✅ Private encrypted chats  
 ✅ Secure password hashing  
 ✅ Role-based access (landlord/buyer)  
@@ -197,6 +115,7 @@ The app uses Supabase Real-time to provide:
 ## Future Enhancements
 
 - Google Maps integration for location display
+- ID verification for landlords 
 - Property image uploads with Cloudinary
 - Advanced landlord verification system
 - Payment integration for viewing fees
@@ -204,30 +123,3 @@ The app uses Supabase Real-time to provide:
 - SMS alerts
 - Enhanced search filters
 - User ratings and reviews
-
-## Troubleshooting
-
-### Supabase Connection Issues
-- Verify your URL and keys are correct
-- Check that Supabase project is active
-- Ensure database tables are created
-
-### Authentication Not Working
-- Clear browser cache
-- Check .env.local file is in root directory
-- Verify Supabase auth settings
-
-### Chat Not Updating
-- Ensure Supabase Real-time is enabled
-- Check browser console for errors
-
-## Support
-
-For issues or questions, check:
-1. Supabase documentation: https://supabase.com/docs
-2. Next.js documentation: https://nextjs.org/docs
-3. Project issues/discussions
-
-## License
-
-MIT License - feel free to use this project as a starting point for your own house hunting platform!
